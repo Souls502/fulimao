@@ -6,16 +6,17 @@ on:
       versionName:
         description: 'App version name'
         required: true
-        default: '1.0.4'
+        default: '1.0.5'
         type: string
       versionCode:
         description: 'Android version code'
         required: true
-        default: '4'
+        default: '5'
         type: string
   push:
     branches:
       - main
+      - 'codex/**'
 
 permissions:
   contents: read
