@@ -6,12 +6,12 @@ on:
       versionName:
         description: 'App version name'
         required: true
-        default: '1.0.5'
+        default: '1.0.6'
         type: string
       versionCode:
         description: 'Android version code'
         required: true
-        default: '5'
+        default: '6'
         type: string
   push:
     branches:
@@ -59,7 +59,7 @@ jobs:
           test -n "$FULIMAO_STORE_PASSWORD"
           test -n "$FULIMAO_KEY_ALIAS"
           test -n "$FULIMAO_KEY_PASSWORD"
-          gradle assembleRelease -PversionName="${{ inputs.versionName || '1.0.5' }}" -PversionCode="${{ inputs.versionCode || '5' }}"
+          gradle assembleRelease -PversionName="${{ inputs.versionName || '1.0.6' }}" -PversionCode="${{ inputs.versionCode || '6' }}"
 
       - name: 保存 APK
         uses: actions/upload-artifact@v4
