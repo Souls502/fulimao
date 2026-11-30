@@ -35,7 +35,7 @@ import java.util.TimeZone;
 
 public class UserProfilePage {
 
-    private static final String BASE = "https://4.wc3.tech";
+    private static final String BASE = "https://6.wc3.tech";
 
     private static final int BG = 0xFF100824;
     private static final int CARD = 0xFF302044;
@@ -181,7 +181,7 @@ public class UserProfilePage {
         avatarCard.addView(avatar, avatarParams);
 
         TextView avatarName = text(
-            "星月默认头像", 16, Color.WHITE
+            "富利猫默认头像", 16, Color.WHITE
         );
         avatarName.setTypeface(null, Typeface.BOLD);
 
