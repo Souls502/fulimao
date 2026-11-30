@@ -39,7 +39,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: 编译 APK
-        run: gradle assembleDebug -PversionName="${{ inputs.versionName || '1.0.4' }}" -PversionCode="${{ inputs.versionCode || '4' }}"
+        run: gradle assembleDebug -PversionName="${{ inputs.versionName || '1.0.5' }}" -PversionCode="${{ inputs.versionCode || '5' }}"
 
       - name: 保存 APK
         uses: actions/upload-artifact@v4
