@@ -19,7 +19,7 @@
             </intent-filter>
 
             <!-- 已安装 App 点击专属邀请链接时，直接接收安装识别码。 -->
-            <intent-filter>
+            <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
