@@ -181,7 +181,7 @@ Game currentDetailGame;
 
         String[] titles = {
             "⌂\n首页",
-            "▦\n游戏分类",
+            "▦\n分类",
             "👤\n用户中心"
         };
 
@@ -221,7 +221,7 @@ Game currentDetailGame;
         setContentView(container);
     }
 
-    // 游戏分类独立页面
+    // 分类独立页面
     void showCategories() {
         ScrollView scroll = new ScrollView(this);
 
@@ -232,12 +232,12 @@ Game currentDetailGame;
 
         scroll.addView(root);
 
-        TextView title = label("✦ 游戏分类", 25, Color.WHITE);
+        TextView title = label("✦ 分类", 25, Color.WHITE);
         title.setTypeface(null, Typeface.BOLD);
         root.addView(title);
 
         TextView sub = label(
-            "选择分类，发现喜欢的游戏",
+            "选择分类，发现喜欢的内容游戏",
             14,
             0xFFB9AED5
         );
@@ -283,7 +283,7 @@ Game currentDetailGame;
 
         if (categories.size() <= 1) {
             TextView empty = label(
-                "暂时还没有游戏分类",
+                "暂时还没有分类",
                 14,
                 0xFFB9AED5
             );
@@ -579,7 +579,7 @@ Game currentDetailGame;
                         .setTitle("✦ 富利猫账号创建成功")
                         .setView(layout)
                         .setCancelable(false)
-                        .setPositiveButton("进入游戏盒", (dialog, which) -> {
+                        .setPositiveButton("进入盒子", (dialog, which) -> {
                             home();
                             loadGames();
                         })
@@ -928,7 +928,7 @@ Game currentDetailGame;
                         refreshingByGesture = false;
                         Toast.makeText(
                             this,
-                            "游戏列表已更新",
+                            "列表已更新",
                             Toast.LENGTH_SHORT
                         ).show();
                     }
@@ -941,7 +941,7 @@ Game currentDetailGame;
                     refreshingByGesture = false;
                     Toast.makeText(
                         this,
-                        "游戏加载失败，请检查网络或后台设置",
+                        "内容加载失败，请检查网络或后台设置",
                         Toast.LENGTH_LONG
                     ).show();
                 });
@@ -1172,7 +1172,7 @@ void showAnnouncementDetail(
         root.addView(title);
 
         TextView sub = label(
-            "发现好玩的游戏 · 开启探索之旅",
+            "发现精彩内容 · 开启探索之旅",
             14, 0xFFB9AED5
         );
 
@@ -1183,7 +1183,7 @@ void showAnnouncementDetail(
         root.addView(sub, sp);
 
         TextView refreshHint = label(
-            "↓ 下拉页面即可刷新游戏列表",
+            "↓ 下拉页面即可刷新列表",
             12, 0xFFB9AED5
         );
 
@@ -1194,7 +1194,7 @@ void showAnnouncementDetail(
 
         search = new EditText(this);
         search.setSingleLine(true);
-        search.setHint("搜索你喜欢的游戏");
+        search.setHint("搜索你喜欢的内容");
         search.setHintTextColor(0xFFB9AED5);
         search.setTextColor(Color.WHITE);
         search.setPadding(18, 10, 18, 10);
@@ -1211,7 +1211,7 @@ hp.topMargin = 25;
 hp.bottomMargin = 12;
 root.addView(headingRow, hp);
 
-TextView heading = label("游戏分类", 21, Color.WHITE);
+TextView heading = label("分类", 21, Color.WHITE);
 heading.setTypeface(null, Typeface.BOLD);
 
 headingRow.addView(
@@ -1244,7 +1244,7 @@ announcementButton.setOnClickListener(v ->
         hs.addView(categoryBar);
         root.addView(hs);
 
-        TextView gamesTitle = label("热门游戏", 21, Color.WHITE);
+        TextView gamesTitle = label("热门", 21, Color.WHITE);
         gamesTitle.setTypeface(null, Typeface.BOLD);
 
         LinearLayout.LayoutParams gp =
@@ -1253,7 +1253,7 @@ announcementButton.setOnClickListener(v ->
         gp.bottomMargin = 15;
         root.addView(gamesTitle, gp);
 
-        status = label("正在加载游戏...", 14, 0xFFB9AED5);
+        status = label("正在加载...", 14, 0xFFB9AED5);
         root.addView(status);
 
         list = new LinearLayout(this);
@@ -1331,7 +1331,7 @@ announcementButton.setOnClickListener(v ->
 
         if (loading) {
             status.setText(
-                refreshingByGesture ? "正在刷新游戏..." : "正在加载游戏..."
+                refreshingByGesture ? "正在刷新..." : "正在加载..."
             );
             return;
                 }
@@ -1413,11 +1413,11 @@ announcementButton.setOnClickListener(v ->
         if (count == 0) {
             status.setText(
                 games.isEmpty()
-                ? "后台暂时没有已启用的游戏"
-                : "没有找到符合条件的游戏"
+                ? "后台暂时没有已启用的内容"
+                : "没有找到符合条件的内容"
             );
         } else {
-            status.setText("已加载 " + count + " 款游戏");
+            status.setText("已加载 " + count + " 项内容");
         }
     }
 
@@ -1481,7 +1481,7 @@ announcementButton.setOnClickListener(v ->
     // 刷新收藏按钮状态
     void loadFavoriteState(Game game, TextView button) {
         if (!userAuth.isLoggedIn()) {
-            button.setText("☆ 收藏游戏");
+            button.setText("☆ 收藏");
             button.setEnabled(true);
             button.setTag(false);
             return;
@@ -1497,14 +1497,14 @@ announcementButton.setOnClickListener(v ->
                 runOnUiThread(() -> {
                     button.setTag(saved);
                     button.setText(
-                        saved ? "★ 已收藏" : "☆ 收藏游戏"
+                        saved ? "★ 已收藏" : "☆ 收藏"
                     );
                     button.setEnabled(true);
                 });
 
             } catch (Exception e) {
                 runOnUiThread(() -> {
-                    button.setText("☆ 收藏游戏");
+                    button.setText("☆ 收藏");
                     button.setEnabled(true);
                     Toast.makeText(
                         this,
@@ -1521,7 +1521,7 @@ announcementButton.setOnClickListener(v ->
         if (!userAuth.isLoggedIn()) {
             new AlertDialog.Builder(this)
                 .setTitle("需要登录")
-                .setMessage("登录账号后才能收藏游戏。")
+                .setMessage("登录账号后才能收藏。")
                 .setPositiveButton("去登录", (dialog, which) -> {
                     showAuthDialog(false);
                 })
@@ -1533,7 +1533,7 @@ announcementButton.setOnClickListener(v ->
         if (game.id < 0) {
             Toast.makeText(
                 this,
-                "游戏编号无效，暂时无法收藏",
+                "编号无效，暂时无法收藏",
                 Toast.LENGTH_SHORT
             ).show();
             return;
@@ -1605,7 +1605,7 @@ announcementButton.setOnClickListener(v ->
                 runOnUiThread(() -> {
                     button.setTag(newState);
                     button.setText(
-                        newState ? "★ 已收藏" : "☆ 收藏游戏"
+                        newState ? "★ 已收藏" : "☆ 收藏"
                     );
                     button.setEnabled(true);
 
@@ -1628,7 +1628,7 @@ announcementButton.setOnClickListener(v ->
                     button.setText(
                         Boolean.TRUE.equals(button.getTag())
                             ? "★ 已收藏"
-                            : "☆ 收藏游戏"
+                            : "☆ 收藏"
                     );
 
                     Toast.makeText(
@@ -1932,7 +1932,7 @@ startActivity(intent);
         if (userAuth.getUserId().isEmpty()) {
     new AlertDialog.Builder(this)
         .setTitle("需要登录")
-        .setMessage("请先点击用户中心一键注册账号，再购买游戏。")
+        .setMessage("请先点击用户中心一键注册账号，再购买。")
         .setPositiveButton("知道了", null)
         .show();
     return;
@@ -1955,7 +1955,7 @@ startActivity(intent);
         if (userAuth.getUserId().isEmpty()) {
             new AlertDialog.Builder(this)
                 .setTitle("需要登录")
-                .setMessage("请先点击用户中心一键注册账号，再购买游戏。")
+                .setMessage("请先点击用户中心一键注册账号，再购买。")
                 .setPositiveButton("知道了", null)
                 .show();
             return;
@@ -2020,7 +2020,7 @@ startActivity(intent);
     scroll.addView(root);
 
     TextView back = label(
-        "‹ 返回游戏列表", 16, 0xFFD5A7FF
+        "‹ 返回列表", 16, 0xFFD5A7FF
     );
     root.addView(back);
 
@@ -2061,7 +2061,7 @@ startActivity(intent);
     String description = game.description;
 
     if (description.isEmpty()) {
-        description = "暂无游戏介绍";
+        description = "暂无介绍";
     }
 
     String extra = "\n\n版本：" +
@@ -2084,7 +2084,7 @@ startActivity(intent);
 
     // 收藏按钮
     TextView favorite = label(
-        "☆ 收藏游戏", 17, Color.WHITE
+        "☆ 收藏", 17, Color.WHITE
     );
     favorite.setGravity(Gravity.CENTER);
     favorite.setPadding(20, 16, 20, 16);
