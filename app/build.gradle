@@ -14,4 +14,19 @@ android {
         versionCode = (findProperty("versionCode") ?: "5").toString().toInteger()
         versionName = (findProperty("versionName") ?: "1.0.5").toString()
     }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("FULIMAO_KEYSTORE_PATH") ?: "fulimao-release.jks")
+            storePassword System.getenv("FULIMAO_STORE_PASSWORD") ?: ""
+            keyAlias System.getenv("FULIMAO_KEY_ALIAS") ?: "fulimao"
+            keyPassword System.getenv("FULIMAO_KEY_PASSWORD") ?: ""
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
 }
