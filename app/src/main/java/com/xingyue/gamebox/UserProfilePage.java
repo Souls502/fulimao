@@ -193,7 +193,7 @@ public class UserProfilePage {
         );
 
         TextView avatarHint = text(
-            "专属月亮头像，陪伴你的游戏之旅",
+            "专属月亮头像，陪伴你的每一天",
             12, MUTED
         );
 
@@ -225,7 +225,7 @@ public class UserProfilePage {
         nicknameInput.setSingleLine(true);
         nicknameInput.setTextColor(Color.WHITE);
         nicknameInput.setHintTextColor(MUTED);
-        nicknameInput.setHint("请输入游戏盒昵称");
+        nicknameInput.setHint("请输入昵称");
         nicknameInput.setTextSize(16);
         nicknameInput.setPadding(
             dp(14), dp(12), dp(14), dp(12)
