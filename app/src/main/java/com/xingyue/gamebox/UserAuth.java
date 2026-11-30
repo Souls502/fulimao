@@ -17,7 +17,7 @@ import java.util.Locale;
 public class UserAuth {
 
     private static final String PREFS = "xingyue_user_session";
-    private static final String BASE = "https://4.wc3.tech";
+    private static final String BASE = "https://6.wc3.tech";
 
     private final Context context;
 
@@ -77,7 +77,7 @@ public class UserAuth {
         return prefs().getString("email", "");
     }
 
-    // 获取星月账号；邮箱注册用户返回空字符串。
+    // 获取富利猫账号；邮箱注册用户返回空字符串。
     public String getAccount() {
         return prefs().getString("xingyue_account", "");
     }
@@ -153,7 +153,7 @@ public class UserAuth {
 
         if (!isXingyueAccount(account)) {
             throw new Exception(
-                "服务器返回的星月账号格式不正确。"
+                "服务器返回的富利猫账号格式不正确。"
             );
         }
 
@@ -355,7 +355,7 @@ public class UserAuth {
         );
     }
 
-    // 登录：支持邮箱或星月账号。
+    // 登录：支持邮箱或富利猫账号。
     public String signIn(String email, String password)
             throws Exception {
 
@@ -513,7 +513,7 @@ public class UserAuth {
                 String lower = message.toLowerCase(Locale.ROOT);
 
                 if (lower.contains("invalid login credentials")) {
-                    message = "邮箱、星月账号或密码不正确。";
+                    message = "邮箱、富利猫账号或密码不正确。";
 
                 } else if (lower.contains("user already registered")) {
                     message = "这个邮箱已经注册，请直接登录。";
