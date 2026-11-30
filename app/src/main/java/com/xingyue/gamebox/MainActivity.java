@@ -112,7 +112,7 @@ Game currentDetailGame;
 
                 home();
         loadGames();
-        // 富利猫暂时不读取星月游戏盒的共享版本记录，避免误提示安装星月游戏盒 APK。
+        // 富利猫使用独立的版本记录，避免误提示其他应用的 APK。
         loadAnnouncements();
     }
 
