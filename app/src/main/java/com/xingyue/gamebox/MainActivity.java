@@ -237,7 +237,7 @@ Game currentDetailGame;
         root.addView(title);
 
         TextView sub = label(
-            "选择分类，发现喜欢的内容游戏",
+            "选择分类，发现喜欢的内容",
             14,
             0xFFB9AED5
         );
