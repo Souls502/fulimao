@@ -38,11 +38,31 @@ jobs:
       - name: 配置 Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: 编译 APK
-        run: gradle assembleDebug -PversionName="${{ inputs.versionName || '1.0.5' }}" -PversionCode="${{ inputs.versionCode || '5' }}"
+      - name: 准备正式签名密钥
+        env:
+          FULIMAO_KEYSTORE_BASE64: ${{ secrets.FULIMAO_KEYSTORE_BASE64 }}
+        run: |
+          set -e
+          test -n "$FULIMAO_KEYSTORE_BASE64"
+          mkdir -p "$RUNNER_TEMP/fulimao-signing"
+          echo "$FULIMAO_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/fulimao-signing/fulimao-release.jks"
+          chmod 600 "$RUNNER_TEMP/fulimao-signing/fulimao-release.jks"
+          echo "FULIMAO_KEYSTORE_PATH=$RUNNER_TEMP/fulimao-signing/fulimao-release.jks" >> "$GITHUB_ENV"
+
+      - name: 编译正式签名 APK
+        env:
+          FULIMAO_STORE_PASSWORD: ${{ secrets.FULIMAO_STORE_PASSWORD }}
+          FULIMAO_KEY_ALIAS: ${{ secrets.FULIMAO_KEY_ALIAS }}
+          FULIMAO_KEY_PASSWORD: ${{ secrets.FULIMAO_KEY_PASSWORD }}
+        run: |
+          set -e
+          test -n "$FULIMAO_STORE_PASSWORD"
+          test -n "$FULIMAO_KEY_ALIAS"
+          test -n "$FULIMAO_KEY_PASSWORD"
+          gradle assembleRelease -PversionName="${{ inputs.versionName || '1.0.5' }}" -PversionCode="${{ inputs.versionCode || '5' }}"
 
       - name: 保存 APK
         uses: actions/upload-artifact@v4
         with:
           name: FuLiMao-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/release/*.apk
