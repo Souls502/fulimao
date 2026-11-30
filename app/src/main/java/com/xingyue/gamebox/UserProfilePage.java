@@ -143,7 +143,7 @@ public class UserProfilePage {
         root.addView(title, titleParams);
 
         TextView subtitle = text(
-            "管理你的星月游戏盒账号信息",
+            "管理你的 富利猫账号信息",
             13, MUTED
         );
         LinearLayout.LayoutParams subtitleParams =
