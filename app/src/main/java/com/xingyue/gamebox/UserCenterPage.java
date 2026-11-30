@@ -135,7 +135,7 @@ public class UserCenterPage {
             new LinearLayout.LayoutParams(0, -2, 1)
         );
 
-        TextView logo = text("🌙  星月游戏盒", 25, WHITE);
+        TextView logo = text("🌙  富利猫", 25, WHITE);
         logo.setTypeface(null, Typeface.BOLD);
         brand.addView(logo);
 
