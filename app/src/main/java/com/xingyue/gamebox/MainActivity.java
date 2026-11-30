@@ -56,7 +56,7 @@ Game currentDetailGame;
 
     boolean purchaseStatusError = false;
 
-    final String API_BASE = "https://4.wc3.tech";
+    final String API_BASE = "https://6.wc3.tech";
 
     int purple = Color.rgb(19,14,35);
 
@@ -334,7 +334,7 @@ Game currentDetailGame;
         EditText emailInput = new EditText(this);
         emailInput.setSingleLine(true);
                 emailInput.setHint(
-            register ? "请输入邮箱地址" : "请输入邮箱地址或星月账号"
+            register ? "请输入邮箱地址" : "请输入邮箱地址或富利猫账号"
         );
         emailInput.setInputType(InputType.TYPE_CLASS_TEXT);
         form.addView(emailInput);
@@ -405,7 +405,7 @@ Game currentDetailGame;
             if (!isEmail && !isXingYueAccount) {
                 Toast.makeText(
                     this,
-                    "请输入正确的邮箱或星月账号",
+                    "请输入正确的邮箱或富利猫账号",
                     Toast.LENGTH_SHORT
                 ).show();
                 return;
@@ -485,12 +485,12 @@ Game currentDetailGame;
         dialog.show();
     }
 
-    // 一键注册星月账号
+    // 一键注册富利猫账号
     void oneTapRegister() {
 
         AlertDialog loadingDialog =
             new AlertDialog.Builder(this)
-                .setTitle("正在创建星月账号")
+                .setTitle("正在创建富利猫账号")
                 .setMessage("请稍候，正在为你生成专属账号...")
                 .setCancelable(false)
                 .create();
@@ -513,13 +513,13 @@ Game currentDetailGame;
 
                     TextView accountText = new TextView(this);
                     accountText.setText(
-                        "星月账号：\n" + result.account
+                        "富利猫账号：\n" + result.account
                     );
                     accountText.setTextSize(17);
                     layout.addView(accountText);
 
                     Button copyAccount = new Button(this);
-                    copyAccount.setText("复制星月账号");
+                    copyAccount.setText("复制富利猫账号");
                     layout.addView(copyAccount);
 
                     TextView passwordText = new TextView(this);
@@ -548,7 +548,7 @@ Game currentDetailGame;
 
                         clipboard.setPrimaryClip(
                             android.content.ClipData.newPlainText(
-                                "星月账号", result.account
+                                "富利猫账号", result.account
                             )
                         );
 
@@ -576,7 +576,7 @@ Game currentDetailGame;
                     });
 
                     new AlertDialog.Builder(this)
-                        .setTitle("✦ 星月账号创建成功")
+                        .setTitle("✦ 富利猫账号创建成功")
                         .setView(layout)
                         .setCancelable(false)
                         .setPositiveButton("进入游戏盒", (dialog, which) -> {
