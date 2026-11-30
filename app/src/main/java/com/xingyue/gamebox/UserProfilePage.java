@@ -311,11 +311,13 @@ public class UserProfilePage {
                             rows.optJSONObject(0);
 
                         if (profile != null) {
-                            nicknameInput.setText(
-                                profile.optString(
-                                    "nickname", ""
-                                )
+                            String savedNickname = profile.optString(
+                                "nickname", ""
                             );
+                            if ("星月玩家".equals(savedNickname)) {
+                                savedNickname = "富利猫用户";
+                            }
+                            nicknameInput.setText(savedNickname);
                         }
                     }
                     loading = false;
