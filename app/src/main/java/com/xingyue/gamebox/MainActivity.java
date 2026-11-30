@@ -308,7 +308,7 @@ Game currentDetailGame;
 
         } else {
                         new AlertDialog.Builder(this)
-                .setTitle("✦ 欢迎来到星月游戏盒")
+                .setTitle("✦ 欢迎来到 富利猫")
                 .setMessage("登录后即可使用用户功能。")
                 .setPositiveButton("登录", (dialog, which) -> {
                     showAuthDialog(false);
@@ -1167,12 +1167,12 @@ void showAnnouncementDetail(
 
         scroll.addView(root);
 
-        TextView title = label("✦ 星月游戏盒", 27, Color.WHITE);
+        TextView title = label("✦ 富利猫", 27, Color.WHITE);
         title.setTypeface(null, Typeface.BOLD);
         root.addView(title);
 
         TextView sub = label(
-            "发现好玩的游戏 · 开启星月之旅",
+            "发现好玩的游戏 · 开启探索之旅",
             14, 0xFFB9AED5
         );
 
