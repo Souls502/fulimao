@@ -112,7 +112,7 @@ Game currentDetailGame;
 
                 home();
         loadGames();
-        checkForUpdate();
+        // 富利猫暂时不读取星月游戏盒的共享版本记录，避免误提示安装星月游戏盒 APK。
         loadAnnouncements();
     }
 
@@ -698,7 +698,7 @@ Game currentDetailGame;
         new AlertDialog.Builder(this)
             .setTitle("✦ 发现新版本 " + version)
             .setMessage(
-                "星月游戏盒有新版本可以更新！\n\n" +
+                "富利猫有新版本可以更新！\n\n" +
                 "更新内容：\n" + notes +
                 "\n\n是否立即下载更新？"
             )
