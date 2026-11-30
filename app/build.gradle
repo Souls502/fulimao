@@ -1,9 +1,17 @@
-cGx1Z2lucyB7CiAgICBpZCAnY29tLmFuZHJvaWQuYXBwbGljYXRpb24nCn0K
-CmFuZHJvaWQgewogICAgbmFtZXNwYWNlICdjb20ueGluZ3l1ZS5nYW1lYm94
-JwogICAgY29tcGlsZVNkayAzNQoKICAgIGRlZmF1bHRDb25maWcgewogICAg
-ICAgIGFwcGxpY2F0aW9uSWQgJ2NvbS54aW5neXVlLmdhbWVib3gnCiAgICAg
-ICAgbWluU2RrIDIzCiAgICAgICAgdGFyZ2V0U2RrIDM1CgogICAgICAgIHZl
-cnNpb25Db2RlID0gKGZpbmRQcm9wZXJ0eSgidmVyc2lvbkNvZGUiKSA/OiAi
-NCIpLnRvU3RyaW5nKCkudG9JbnRlZ2VyKCkKICAgICAgICB2ZXJzaW9uTmFt
-ZSA9IChmaW5kUHJvcGVydHkoInZlcnNpb25OYW1lIikgPzogIjEuMC40Iiku
-dG9TdHJpbmcoKQogICAgfQp9Cg==
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.xingyue.gamebox'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.fulimao.gamebox'
+        minSdk 23
+        targetSdk 35
+
+        versionCode = (findProperty("versionCode") ?: "4").toString().toInteger()
+        versionName = (findProperty("versionName") ?: "1.0.4").toString()
+    }
+}

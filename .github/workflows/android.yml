@@ -1,24 +1,47 @@
-bmFtZTog5pif5pyI5ri45oiP55uSIEFQSyBCdWlsZAoKb246CiAgd29ya2Zs
-b3dfZGlzcGF0Y2g6CiAgICBpbnB1dHM6CiAgICAgIHZlcnNpb25OYW1lOgog
-ICAgICAgIGRlc2NyaXB0aW9uOiAnQXBwIHZlcnNpb24gbmFtZScKICAgICAg
-ICByZXF1aXJlZDogdHJ1ZQogICAgICAgIGRlZmF1bHQ6ICcxLjAuNCcKICAg
-ICAgICB0eXBlOiBzdHJpbmcKICAgICAgdmVyc2lvbkNvZGU6CiAgICAgICAg
-ZGVzY3JpcHRpb246ICdBbmRyb2lkIHZlcnNpb24gY29kZScKICAgICAgICBy
-ZXF1aXJlZDogdHJ1ZQogICAgICAgIGRlZmF1bHQ6ICc0JwogICAgICAgIHR5
-cGU6IHN0cmluZwogIHB1c2g6CiAgICBicmFuY2hlczoKICAgICAgLSBtaWdy
-YXRpb24vc2VydmVyLWFwaS0yMDI2MTExOQoKcGVybWlzc2lvbnM6CiAgY29u
-dGVudHM6IHJlYWQKCmpvYnM6CiAgYnVpbGQ6CiAgICBydW5zLW9uOiB1YnVu
-dHUtbGF0ZXN0CgogICAgc3RlcHM6CiAgICAgIC0gbmFtZTog6I635Y+W6aG5
-55uu5Luj56CBCiAgICAgICAgdXNlczogYWN0aW9ucy9jaGVja291dEB2NAoK
-ICAgICAgLSBuYW1lOiDphY3nva4gSmF2YQogICAgICAgIHVzZXM6IGFjdGlv
-bnMvc2V0dXAtamF2YUB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBkaXN0
-cmlidXRpb246IHRlbXVyaW4KICAgICAgICAgIGphdmEtdmVyc2lvbjogJzE3
-JwoKICAgICAgLSBuYW1lOiDphY3nva4gR3JhZGxlCiAgICAgICAgdXNlczog
-Z3JhZGxlL2FjdGlvbnMvc2V0dXAtZ3JhZGxlQHY0CgogICAgICAtIG5hbWU6
-IOe8luivkSBBUEsKICAgICAgICBydW46IGdyYWRsZSBhc3NlbWJsZURlYnVn
-IC1QdmVyc2lvbk5hbWU9IiR7eyBpbnB1dHMudmVyc2lvbk5hbWUgfHwgJzEu
-MC40JyB9fSIgLVB2ZXJzaW9uQ29kZT0iJHt7IGlucHV0cy52ZXJzaW9uQ29k
-ZSB8fCAnNCcgfX0iCgogICAgICAtIG5hbWU6IOS/neWtmCBBUEsKICAgICAg
-ICB1c2VzOiBhY3Rpb25zL3VwbG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdp
-dGg6CiAgICAgICAgICBuYW1lOiBYaW5nWXVlLUdhbWVCb3gtQVBLCiAgICAg
-ICAgICBwYXRoOiBhcHAvYnVpbGQvb3V0cHV0cy9hcGsvZGVidWcvKi5hcGsK
+name: 富利猫 APK Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: 'App version name'
+        required: true
+        default: '1.0.4'
+        type: string
+      versionCode:
+        description: 'Android version code'
+        required: true
+        default: '4'
+        type: string
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 获取项目代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 配置 Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 编译 APK
+        run: gradle assembleDebug -PversionName="${{ inputs.versionName || '1.0.4' }}" -PversionCode="${{ inputs.versionCode || '4' }}"
+
+      - name: 保存 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FuLiMao-APK
+          path: app/build/outputs/apk/debug/*.apk
