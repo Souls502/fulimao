@@ -684,8 +684,9 @@ public class UserCenterPage {
                         newName = "富利猫用户";
                     }
 
+                    final String displayName = newName;
                     activity.runOnUiThread(() -> {
-                        nickname = newName;
+                        nickname = displayName;
                         nicknameView.setText(nickname);
                     });
                 }
