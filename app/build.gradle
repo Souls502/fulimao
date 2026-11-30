@@ -11,7 +11,7 @@ android {
         minSdk 23
         targetSdk 35
 
-        versionCode = (findProperty("versionCode") ?: "4").toString().toInteger()
-        versionName = (findProperty("versionName") ?: "1.0.4").toString()
+        versionCode = (findProperty("versionCode") ?: "5").toString().toInteger()
+        versionName = (findProperty("versionName") ?: "1.0.5").toString()
     }
 }
