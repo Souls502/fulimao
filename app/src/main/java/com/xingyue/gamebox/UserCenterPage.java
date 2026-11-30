@@ -140,7 +140,7 @@ public class UserCenterPage {
         brand.addView(logo);
 
         TextView slogan = text(
-            "发现更多好游戏  ✨", 14, MUTED
+            "发现更多精彩内容  ✨", 14, MUTED
         );
         LinearLayout.LayoutParams sloganParams =
             new LinearLayout.LayoutParams(-2, -2);
@@ -218,7 +218,7 @@ public class UserCenterPage {
                 CustomerServicePage.open(activity, auth));
 
         addMenu(row2, "⭐", "我的收藏",
-            "管理收藏游戏", () -> showFavorites());
+            "管理收藏", () -> showFavorites());
 
         // 退出登录
         TextView logout = text(
@@ -271,7 +271,7 @@ public class UserCenterPage {
         header.addView(title, titleParams);
 
         TextView subtitle = text(
-            "收藏的游戏会保存在你的账号中", 13, MUTED
+            "收藏内容会保存在你的账号中", 13, MUTED
         );
         LinearLayout.LayoutParams subtitleParams =
             new LinearLayout.LayoutParams(-1, -2);
@@ -293,7 +293,7 @@ public class UserCenterPage {
     private void loadFavorites(LinearLayout items) {
         items.removeAllViews();
 
-        TextView loading = text("正在加载收藏游戏……", 15, MUTED);
+        TextView loading = text("正在加载收藏……", 15, MUTED);
         loading.setGravity(Gravity.CENTER);
         loading.setPadding(0, dp(35), 0, dp(35));
         items.addView(loading);
@@ -308,7 +308,7 @@ public class UserCenterPage {
                     || token == null || token.trim().isEmpty()) {
                     activity.runOnUiThread(() -> {
                         items.removeAllViews();
-                        showFavoritesMessage(items, "请先登录账号，再查看收藏游戏。");
+                        showFavoritesMessage(items, "请先登录账号，再查看收藏。");
                     });
                     return;
                 }
@@ -373,7 +373,7 @@ public class UserCenterPage {
                     if (result.isEmpty()) {
                         showFavoritesMessage(
                             items,
-                            "还没有收藏游戏。\n去游戏首页发现喜欢的游戏吧！"
+                            "还没有收藏内容。\n去首页发现喜欢的内容吧！"
                         );
                         return;
                     }
@@ -444,7 +444,7 @@ public class UserCenterPage {
         name.setTypeface(null, Typeface.BOLD);
         info.addView(name);
         String category = game.type == null || game.type.trim().isEmpty()
-            ? "游戏" : game.type;
+            ? "" : game.type;
         TextView type = text(category, 12, MUTED);
         LinearLayout.LayoutParams typeParams =
             new LinearLayout.LayoutParams(-1, -2);
@@ -477,7 +477,7 @@ public class UserCenterPage {
             } else {
                 showMessage(
                     "暂时无法打开",
-                    "这款游戏目前不在游戏列表中，请返回首页刷新后再试。"
+                    "这项内容目前不在列表中，请返回首页刷新后再试。"
                 );
             }
         };
