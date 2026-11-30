@@ -30,7 +30,7 @@ import java.util.Date;
 import java.util.Locale;
 
 public class ReferralCenterPage {
-    private static final String BASE = "https://4.wc3.tech";
+    private static final String BASE = "https://6.wc3.tech";
     private static final int PURPLE = 0xFF32165E;
     private static final int BG = 0xFF100824;
     private static final int WHITE = Color.WHITE;
@@ -100,7 +100,7 @@ public class ReferralCenterPage {
         title.setTypeface(null, Typeface.BOLD);
         header.addView(title);
 
-        TextView intro = text("邀请好友加入星月游戏盒，获得推广收益。", 14, MUTED);
+        TextView intro = text("邀请好友加入富利猫，获得推广收益。", 14, MUTED);
         LinearLayout.LayoutParams introP = new LinearLayout.LayoutParams(-1, -2);
         introP.topMargin = dp(12);
         content.addView(intro, introP);
@@ -228,7 +228,7 @@ qrView.setText(qrImageKey.isEmpty()
     }
 
     private String statusText(String s) {
-        if ("pending".equalsIgnoreCase(s)) return "待审核";
+        if ("pending".equalsIgnoreCase(s) || "pending_review".equalsIgnoreCase(s)) return "待审核";
         if ("approved".equalsIgnoreCase(s)) return "已通过";
         if ("paid".equalsIgnoreCase(s)) return "已打款";
         if ("rejected".equalsIgnoreCase(s)) return "已拒绝";
@@ -255,11 +255,8 @@ qrView.setText(qrImageKey.isEmpty()
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
                 send.putExtra(Intent.EXTRA_TEXT,
-            "我在使用星月游戏盒，邀请你一起体验！\n我的邀请码：" + code +
-            "\n下载地址1：\nhttps://abc.wc3.tech" +
-            "\n下载地址2：\nhttps://qwe.wc3.tech" +
-            "\n下载地址3：\nhttps://rty.wc3.tech" +
-            "\n下载地址4：\nhttps://uio.wc3.tech" +
+            "我在使用富利猫，邀请你一起体验！\n我的邀请码：" + code +
+            "\n富利猫下载地址：\nhttps://6.wc3.tech/" +
             "\n请复制以上任意一个下载地址到浏览器打开，下载并安装 App，安装后进入推广中心，手动输入我的邀请码，即可绑定邀请关系。");
         activity.startActivity(Intent.createChooser(send, "分享邀请码"));
     }
@@ -328,7 +325,7 @@ private void submitInviteBinding(String code) {
         new Thread(() -> {
             try {
                 String token = auth.getValidAccessToken();
-                String boundary = "----XingYue" + System.currentTimeMillis();
+                String boundary = "----FuLiMao" + System.currentTimeMillis();
                 HttpURLConnection c = (HttpURLConnection) new URL(BASE + "/referral/v1/qr/upload").openConnection();
                 c.setRequestMethod("POST");
                 c.setDoOutput(true);
