@@ -29,7 +29,7 @@ import java.net.URL;
 
 public class UserCenterPage {
 
-    private static final String BASE = "https://4.wc3.tech";
+    private static final String BASE = "https://6.wc3.tech";
 
     private static final int BG = 0xFF100824;
     private static final int CARD = 0xFF32165E;
@@ -43,7 +43,7 @@ public class UserCenterPage {
 
     private TextView nicknameView;
 
-    private String nickname = "星月玩家";
+    private String nickname = "富利猫用户";
 
     private UserCenterPage(
         Activity activity,
@@ -289,7 +289,7 @@ public class UserCenterPage {
         loadFavorites(items);
     }
 
-    // 从星月游戏盒服务器读取收藏记录
+    // 从富利猫服务器读取收藏记录
     private void loadFavorites(LinearLayout items) {
         items.removeAllViews();
 
@@ -678,7 +678,7 @@ public class UserCenterPage {
                     JSONObject obj = rows.getJSONObject(0);
 
                     String newName = obj.optString(
-                        "nickname", "星月玩家"
+                        "nickname", "富利猫用户"
                     );
 
                     activity.runOnUiThread(() -> {
