@@ -680,6 +680,9 @@ public class UserCenterPage {
                     String newName = obj.optString(
                         "nickname", "富利猫用户"
                     );
+                    if ("星月玩家".equals(newName)) {
+                        newName = "富利猫用户";
+                    }
 
                     activity.runOnUiThread(() -> {
                         nickname = newName;
