@@ -29,7 +29,7 @@ import java.net.URL;
 
 public class CustomerServicePage {
 
-    private static final String BASE = "https://4.wc3.tech";
+    private static final String BASE = "https://6.wc3.tech";
     private static final int BG = Color.rgb(20, 15, 39);
     private static final int PURPLE = Color.rgb(126, 87, 194);
     private static final int TEXT = Color.rgb(240, 235, 255);
