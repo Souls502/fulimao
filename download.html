@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星月游戏盒 - 官方下载</title>
+<link rel="icon" type="image/png" href="https://souls502.github.io/favicon.png?v=3">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:linear-gradient(160deg,#160d35,#30206b,#100c24);
+ color:white;
+ font-family:Arial,"Microsoft YaHei",sans-serif;
+ min-height:100vh;
+ padding:24px;
+}
+.card{
+ width:100%;
+ max-width:900px;
+ margin:20px auto;
+ text-align:center;
+ background:#ffffff12;
+ border:1px solid #ffffff25;
+ border-radius:24px;
+ overflow:hidden;
+ box-shadow:0 15px 50px #0006;
+}
+.banner{
+ width:100%;
+ height:auto;
+ min-height:100px;
+ display:block;
+ aspect-ratio:16/5;
+ object-fit:cover;
+}
+.content{padding:28px 22px}
+.cover{
+ width:100%;
+ max-width:300px;
+ border-radius:16px;
+ display:block;
+ margin:0 auto 22px;
+}
+.logo{font-size:28px;font-weight:bold;margin:12px 0}
+.desc{color:#ddd;line-height:1.8;font-size:15px}
+.version{color:#c7b8ff;font-size:13px;margin:18px 0}
+.notes{
+ color:#ddd;
+ font-size:14px;
+ line-height:1.8;
+ margin:12px auto;
+ max-width:600px;
+}
+.download{
+ display:block;
+ background:linear-gradient(90deg,#9b65ff,#6740e8);
+ padding:16px;
+ border-radius:14px;
+ color:white;
+ text-decoration:none;
+ font-size:18px;
+ font-weight:bold;
+ margin:22px auto;
+ max-width:400px;
+}
+.download.disabled{opacity:.55;pointer-events:none}
+.tips{font-size:13px;color:#bbb;line-height:1.8}
+.status{font-size:13px;color:#d8ceff;min-height:20px}
+footer{color:#8f82b7;font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="card">
+<img
+ class="banner"
+ src="https://raw.githubusercontent.com/Souls502/Souls502.github.io/refs/heads/main/file_0000000083e481f59946d7c1a82af93d.png?v=3"
+ alt="星月游戏盒宣传横幅"
+>
+<div class="content">
+<img
+ class="cover"
+ src="https://raw.githubusercontent.com/Souls502/xingyue-gamebox/refs/heads/main/file_00000000d61c81f59b5a0269723f8f0a.png"
+ alt="星月游戏盒封面"
+>
+<div class="logo">✦ 星月游戏盒</div>
+<div class="desc">
+发现精彩游戏，畅享游戏乐趣。<br>
+游戏介绍、封面展示与游戏下载，一站式体验。
+</div>
+<div class="version" id="version">正在获取最新版本…</div>
+<div class="notes" id="notes"></div>
+<a class="download disabled" id="download" href="#" aria-disabled="true">
+正在获取下载地址…
+</a>
+<div class="status" id="status"></div>
+<div class="tips">
+安装提示：下载完成后，打开 APK 文件，按照手机提示完成安装。
+</div>
+<footer>星月游戏盒 · 官方下载页面</footer>
+</div>
+</div>
+
+<script>
+(async function(){
+ const version=document.getElementById("version");
+ const notes=document.getElementById("notes");
+ const button=document.getElementById("download");
+ const status=document.getElementById("status");
+
+ const API_BASE="https://4.wc3.tech";
+
+ try{
+  const url=API_BASE+
+   "/rest/v1/app_releases?select=version,release_notes,apk_url,file_size"+
+   "&is_latest=eq.true&order=created_at.desc&limit=1";
+
+  const response=await fetch(url,{
+   method:"GET",
+   headers:{"Accept":"application/json"},
+   cache:"no-store"
+  });
+
+  if(!response.ok){
+   throw new Error("读取版本信息失败（"+response.status+"）");
+  }
+
+  const releases=await response.json();
+  const release=releases[0];
+
+  if(!release || !release.apk_url){
+   throw new Error("暂时没有可下载的最新版本");
+  }
+
+  version.textContent="最新版本 · v"+release.version+
+   (release.file_size ? " · "+release.file_size : "");
+
+  notes.textContent=release.release_notes || "";
+  button.href=release.apk_url;
+  button.textContent="立即下载 APK";
+  button.classList.remove("disabled");
+  button.removeAttribute("aria-disabled");
+  status.textContent="星月游戏盒最新版本已就绪";
+
+ }catch(error){
+  version.textContent="版本信息暂时无法获取";
+  button.textContent="暂时无法下载";
+  status.textContent=error.message+"，请稍后刷新页面。";
+ }
+})();
+</script>
+</body>
+</html>
