@@ -105,6 +105,7 @@ Game currentDetailGame;
 
         userAuth = new UserAuth(this);
 
+        captureInstallCodeFromIntent(getIntent());
         captureInstallCodeFromClipboard();
 
         getWindow().setStatusBarColor(purple);
@@ -114,6 +115,33 @@ Game currentDetailGame;
         loadGames();
         // 富利猫使用独立的版本记录，避免误提示其他应用的 APK。
         loadAnnouncements();
+    }
+
+    // 从已安装 App 打开的邀请链接中读取安装识别码。
+    private void captureInstallCodeFromIntent(Intent intent) {
+        if (intent == null || userAuth == null) return;
+        Uri data = intent.getData();
+        if (data == null) return;
+        String code = data.getQueryParameter("install_code");
+        if (code == null || code.trim().isEmpty()) return;
+
+        String previous = userAuth.getPendingInstallCode();
+        userAuth.setPendingInstallCode(code);
+        if (!userAuth.getPendingInstallCode().isEmpty()
+                && !userAuth.getPendingInstallCode().equals(previous)) {
+            Toast.makeText(
+                this,
+                "已识别邀请链接，注册时将自动绑定邀请人",
+                Toast.LENGTH_LONG
+            ).show();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        captureInstallCodeFromIntent(intent);
     }
 
         // 首次启动时读取网页下载按钮复制的安装识别码。
