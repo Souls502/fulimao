@@ -1326,35 +1326,10 @@ void showAnnouncementDetail(
             );
         });
 
-        LinearLayout headingRow = new LinearLayout(this);
-headingRow.setOrientation(LinearLayout.HORIZONTAL);
-headingRow.setGravity(Gravity.CENTER_VERTICAL);
+        // 首页不显示分类标题和分类筛选栏，直接展示游戏列表。
+        categoryBar = null;
 
-LinearLayout.LayoutParams hp =
-    new LinearLayout.LayoutParams(-1, -2);
-hp.topMargin = 25;
-hp.bottomMargin = 12;
-root.addView(headingRow, hp);
-
-TextView heading = label("分类", 21, Color.WHITE);
-heading.setTypeface(null, Typeface.BOLD);
-
-headingRow.addView(
-    heading,
-    new LinearLayout.LayoutParams(0, -2, 1)
-);
-
-// 公告入口已放在首页快捷入口栏，分类标题区域不再重复显示。
-
-        categoryBar = new LinearLayout(this);
-        categoryBar.setOrientation(0);
-
-        HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.addView(categoryBar);
-        root.addView(hs);
-
-        TextView gamesTitle = label("热门", 21, Color.WHITE);
+        TextView gamesTitle = label("热门游戏", 21, Color.WHITE);
         gamesTitle.setTypeface(null, Typeface.BOLD);
 
         LinearLayout.LayoutParams gp =
@@ -1476,8 +1451,8 @@ headingRow.addView(
             FrameLayout cover = createCover(
                 gameIcon(game.type),
                 game.coverUrl,
-                dp(82),
-                dp(82)
+                dp(48),
+                dp(48)
             );
 
             card.addView(cover);
