@@ -1329,7 +1329,7 @@ void showAnnouncementDetail(
         // 首页不显示分类标题和分类筛选栏，直接展示游戏列表。
         categoryBar = null;
 
-        TextView gamesTitle = label("热门游戏", 21, Color.WHITE);
+        TextView gamesTitle = label("热门", 21, Color.WHITE);
         gamesTitle.setTypeface(null, Typeface.BOLD);
 
         LinearLayout.LayoutParams gp =
@@ -1915,7 +1915,7 @@ void showAnnouncementDetail(
         if (userAuth.getUserId().isEmpty()) {
             new AlertDialog.Builder(this)
                 .setTitle("需要登录")
-                .setMessage("请先登录或注册账号，再使用积分兑换游戏。")
+                .setMessage("请先登录或注册账号，再使用积分兑换。")
                 .setPositiveButton("知道了", null)
                 .show();
             return;
@@ -1962,9 +1962,9 @@ void showAnnouncementDetail(
                     JSONObject config = new JSONObject(response.toString());
                     int days = config.optInt("valid_days", -1);
                     if (days == 0 || config.optBoolean("permanent", false)) {
-                        validityText = "兑换后游戏授权永久有效。";
+                        validityText = "兑换后授权永久有效。";
                     } else if (days > 0) {
-                        validityText = "兑换后游戏授权有效期为" + days + "天。";
+                        validityText = "兑换后授权有效期为" + days + "天。";
                     }
                 }
             } catch (Exception ignored) {
