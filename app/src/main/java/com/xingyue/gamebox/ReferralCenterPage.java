@@ -56,6 +56,12 @@ public class ReferralCenterPage {
         activePage.show();
     }
 
+    public static void openBindInviteFromHome(Activity activity, UserAuth auth) {
+        activePage = new ReferralCenterPage(activity, auth, () -> {});
+        activePage.show();
+        activePage.showBindInviteDialog();
+    }
+
     public static void onQrPicked(Activity activity, Uri uri) {
         if (activePage != null && activePage.activity == activity && uri != null) {
             activePage.uploadQr(uri);
