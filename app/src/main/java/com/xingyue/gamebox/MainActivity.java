@@ -1325,22 +1325,7 @@ headingRow.addView(
     new LinearLayout.LayoutParams(0, -2, 1)
 );
 
-TextView announcementButton = label(
-    "📢 公告", 14, Color.WHITE
-);
-announcementButton.setGravity(Gravity.CENTER);
-announcementButton.setPadding(
-    dp(13), dp(8), dp(13), dp(8)
-);
-announcementButton.setBackground(
-    shape(0xFF49346C)
-);
-
-headingRow.addView(announcementButton);
-
-announcementButton.setOnClickListener(v ->
-    showLatestAnnouncementFromServer()
-);
+// 公告入口已放在首页快捷入口栏，分类标题区域不再重复显示。
 
         categoryBar = new LinearLayout(this);
         categoryBar.setOrientation(0);
