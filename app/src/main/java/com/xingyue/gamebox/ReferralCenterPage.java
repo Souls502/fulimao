@@ -248,7 +248,7 @@ qrView.setText(qrImageKey.isEmpty()
         String value = summaryView.getText().toString();
         int start = value.indexOf("我的邀请码：");
         if (start >= 0) {
-            int end = value.indexOf('\n', start);
+            int end = value.indexOf('\\n', start);
             code = value.substring(start + 6, end < 0 ? value.length() : end).trim();
         }
         if (code.isEmpty() || "—".equals(code)) {
@@ -256,42 +256,17 @@ qrView.setText(qrImageKey.isEmpty()
             return;
         }
 
-        final String inviteCode = code;
-        toast("正在生成专属邀请链接…");
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("invite_code", inviteCode);
-                JSONObject result = request(
-                    "POST", "/referral/v1/install-code", body, null
-                );
-                String installCode = result.optString("install_code", "");
-                if (installCode.isEmpty()) {
-                    throw new Exception("服务器没有返回安装识别码");
-                }
+        String message =
+            "我在使用富利猫，邀请你一起体验！\\n"
+            + "我的邀请码：" + code + "\\n"
+            + "下载地址1：\\n"
+            + "https://6.wc3.tech\\n"
+            + "请复制以上任意一个下载地址到浏览器打开，下载并安装App，安装后在首页点击“输入邀请码”入口，手动输入我的邀请码，即可绑定邀请关系。";
 
-                String inviteUrl = "https://6.wc3.tech/?install_code="
-                    + Uri.encode(installCode);
-                String message =
-                    "我在使用富利猫，邀请你一起体验！\n"
-                    + "我的邀请码：" + inviteCode + "\n"
-                    + "点击下面的专属推广链接，下载安装并注册后即可自动绑定我为邀请人：\n"
-                    + inviteUrl;
-
-                activity.runOnUiThread(() -> {
-                    Intent send = new Intent(Intent.ACTION_SEND);
-                    send.setType("text/plain");
-                    send.putExtra(Intent.EXTRA_TEXT, message);
-                    activity.startActivity(
-                        Intent.createChooser(send, "分享邀请码")
-                    );
-                });
-            } catch (Exception e) {
-                activity.runOnUiThread(() ->
-                    toast("生成邀请链接失败：" + e.getMessage())
-                );
-            }
-        }).start();
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, message);
+        activity.startActivity(Intent.createChooser(send, "分享邀请码"));
     }
 
     private void showBindInviteDialog() {
