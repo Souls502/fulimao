@@ -1326,33 +1326,8 @@ void showAnnouncementDetail(
             );
         });
 
-        LinearLayout headingRow = new LinearLayout(this);
-headingRow.setOrientation(LinearLayout.HORIZONTAL);
-headingRow.setGravity(Gravity.CENTER_VERTICAL);
-
-LinearLayout.LayoutParams hp =
-    new LinearLayout.LayoutParams(-1, -2);
-hp.topMargin = 25;
-hp.bottomMargin = 12;
-root.addView(headingRow, hp);
-
-TextView heading = label("分类", 21, Color.WHITE);
-heading.setTypeface(null, Typeface.BOLD);
-
-headingRow.addView(
-    heading,
-    new LinearLayout.LayoutParams(0, -2, 1)
-);
-
-// 公告入口已放在首页快捷入口栏，分类标题区域不再重复显示。
-
-        categoryBar = new LinearLayout(this);
-        categoryBar.setOrientation(0);
-
-        HorizontalScrollView hs = new HorizontalScrollView(this);
-        hs.setHorizontalScrollBarEnabled(false);
-        hs.addView(categoryBar);
-        root.addView(hs);
+        // 首页不显示分类标题和分类筛选栏，直接展示游戏列表。
+        categoryBar = null;
 
         TextView gamesTitle = label("热门", 21, Color.WHITE);
         gamesTitle.setTypeface(null, Typeface.BOLD);
@@ -1476,8 +1451,8 @@ headingRow.addView(
             FrameLayout cover = createCover(
                 gameIcon(game.type),
                 game.coverUrl,
-                dp(82),
-                dp(82)
+                dp(48),
+                dp(48)
             );
 
             card.addView(cover);
@@ -1940,7 +1915,7 @@ headingRow.addView(
         if (userAuth.getUserId().isEmpty()) {
             new AlertDialog.Builder(this)
                 .setTitle("需要登录")
-                .setMessage("请先登录或注册账号，再使用积分兑换游戏。")
+                .setMessage("请先登录或注册账号，再使用积分兑换。")
                 .setPositiveButton("知道了", null)
                 .show();
             return;
@@ -1987,9 +1962,9 @@ headingRow.addView(
                     JSONObject config = new JSONObject(response.toString());
                     int days = config.optInt("valid_days", -1);
                     if (days == 0 || config.optBoolean("permanent", false)) {
-                        validityText = "兑换后游戏授权永久有效。";
+                        validityText = "兑换后授权永久有效。";
                     } else if (days > 0) {
-                        validityText = "兑换后游戏授权有效期为" + days + "天。";
+                        validityText = "兑换后授权有效期为" + days + "天。";
                     }
                 }
             } catch (Exception ignored) {
