@@ -1227,7 +1227,85 @@ void showAnnouncementDetail(
         search.setTextColor(Color.WHITE);
         search.setPadding(18, 10, 18, 10);
         search.setBackground(shape(0xFF302546));
+        search.setFocusable(false);
+        search.setFocusableInTouchMode(false);
+        search.setOnClickListener(v -> {
+            if (!userAuth.isLoggedIn()) {
+                showAuthDialog(false);
+                return;
+            }
+            search.setFocusable(true);
+            search.setFocusableInTouchMode(true);
+            search.requestFocus();
+            ((android.view.inputmethod.InputMethodManager)
+                getSystemService(INPUT_METHOD_SERVICE))
+                .showSoftInput(search,
+                    android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+        });
         root.addView(search);
+
+        // 首页快捷入口：公告、推广赚钱、输入邀请码
+        LinearLayout shortcutRow = new LinearLayout(this);
+        shortcutRow.setOrientation(LinearLayout.HORIZONTAL);
+        shortcutRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView announcementButton = label("📢 公告", 14, Color.WHITE);
+        TextView referralButton = label("💰 推广赚钱", 14, Color.WHITE);
+        TextView bindInviteButton = label("🎟 输入邀请码", 14, Color.WHITE);
+
+        TextView[] shortcutButtons = {
+            announcementButton, referralButton, bindInviteButton
+        };
+        for (TextView shortcut : shortcutButtons) {
+            shortcut.setGravity(Gravity.CENTER);
+            shortcut.setSingleLine(true);
+            shortcut.setPadding(dp(3), dp(6), dp(3), dp(6));
+            shortcut.setBackground(shape(0xFF49346C));
+        }
+
+        LinearLayout.LayoutParams shortcutParams =
+            new LinearLayout.LayoutParams(0, dp(36), 1);
+        shortcutRow.addView(announcementButton, shortcutParams);
+
+        LinearLayout.LayoutParams referralParams =
+            new LinearLayout.LayoutParams(0, dp(36), 1);
+        referralParams.leftMargin = dp(6);
+        shortcutRow.addView(referralButton, referralParams);
+
+        LinearLayout.LayoutParams inviteParams =
+            new LinearLayout.LayoutParams(0, dp(36), 1);
+        inviteParams.leftMargin = dp(6);
+        shortcutRow.addView(bindInviteButton, inviteParams);
+
+        LinearLayout.LayoutParams shortcutRowParams =
+            new LinearLayout.LayoutParams(-1, -2);
+        shortcutRowParams.topMargin = dp(10);
+        shortcutRowParams.bottomMargin = dp(10);
+        root.addView(shortcutRow, shortcutRowParams);
+
+        announcementButton.setOnClickListener(v ->
+            showLatestAnnouncementFromServer()
+        );
+
+        referralButton.setOnClickListener(v -> {
+            if (!userAuth.isLoggedIn()) {
+                showAuthDialog(false);
+                return;
+            }
+            ReferralCenterPage.open(
+                MainActivity.this, userAuth, () -> home()
+            );
+        });
+
+        bindInviteButton.setOnClickListener(v -> {
+            if (!userAuth.isLoggedIn()) {
+                showAuthDialog(false);
+                return;
+            }
+            ReferralCenterPage.openBindInviteFromHome(
+                MainActivity.this, userAuth
+            );
+        });
 
         LinearLayout headingRow = new LinearLayout(this);
 headingRow.setOrientation(LinearLayout.HORIZONTAL);
