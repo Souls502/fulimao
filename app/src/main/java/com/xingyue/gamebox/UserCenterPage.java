@@ -220,6 +220,11 @@ public class UserCenterPage {
         addMenu(row2, "⭐", "我的收藏",
             "管理收藏", () -> showFavorites());
 
+        LinearLayout row3 = createMenuRow(root);
+        addMenu(row3, "✨", "我的积分",
+            "积分余额 · 充值 · 充值记录", () ->
+                PointsCenterPage.open(activity, auth, () -> show()));
+
         // 退出登录
         TextView logout = text(
             "⇥  退出登录", 19, 0xFFFF8EBB
