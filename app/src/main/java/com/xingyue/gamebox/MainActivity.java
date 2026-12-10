@@ -78,6 +78,10 @@ Game currentDetailGame;
                     distance > dp(90) &&
                     !loading) {
 
+                    if (!requireLoginForFeature()) {
+                        return super.onTouchEvent(event);
+                    }
+
                     refreshingByGesture = true;
                     loadGames();
                 }
@@ -191,6 +195,24 @@ Game currentDetailGame;
         }
     }
 
+    // 未登录时统一拦截需要账号的功能操作，与星月游戏盒保持一致。
+    boolean requireLoginForFeature() {
+        if (userAuth != null && userAuth.isLoggedIn()) {
+            return true;
+        }
+
+        new AlertDialog.Builder(this)
+            .setTitle("需要注册登录")
+            .setMessage("请先注册登录再使用本功能。")
+            .setPositiveButton("注册/登录", (dialog, which) -> {
+                showUserCenter();
+            })
+            .setNegativeButton("取消", null)
+            .show();
+
+        return false;
+    }
+
     // 全局固定底部导航
     public void showPageWithBottomNav(View content, int selectedTab) {
         LinearLayout container = new LinearLayout(this);
@@ -231,6 +253,8 @@ Game currentDetailGame;
             nav.addView(item, itemParams);
 
             item.setOnClickListener(v -> {
+                if (!requireLoginForFeature()) return;
+
                 if (tab == 0) {
                     home();
                 } else if (tab == 1) {
@@ -302,6 +326,8 @@ Game currentDetailGame;
             root.addView(item, itemParams);
 
             item.setOnClickListener(v -> {
+                if (!requireLoginForFeature()) return;
+
                 category = c;
                 home();
                 updateCategories();
@@ -1230,10 +1256,8 @@ void showAnnouncementDetail(
         search.setFocusable(false);
         search.setFocusableInTouchMode(false);
         search.setOnClickListener(v -> {
-            if (!userAuth.isLoggedIn()) {
-                showAuthDialog(false);
-                return;
-            }
+            if (!requireLoginForFeature()) return;
+
             search.setFocusable(true);
             search.setFocusableInTouchMode(true);
             search.requestFocus();
@@ -1283,25 +1307,20 @@ void showAnnouncementDetail(
         shortcutRowParams.bottomMargin = dp(10);
         root.addView(shortcutRow, shortcutRowParams);
 
-        announcementButton.setOnClickListener(v ->
-            showLatestAnnouncementFromServer()
-        );
+        announcementButton.setOnClickListener(v -> {
+            if (!requireLoginForFeature()) return;
+            showLatestAnnouncementFromServer();
+        });
 
         referralButton.setOnClickListener(v -> {
-            if (!userAuth.isLoggedIn()) {
-                showAuthDialog(false);
-                return;
-            }
+            if (!requireLoginForFeature()) return;
             ReferralCenterPage.open(
                 MainActivity.this, userAuth, () -> home()
             );
         });
 
         bindInviteButton.setOnClickListener(v -> {
-            if (!userAuth.isLoggedIn()) {
-                showAuthDialog(false);
-                return;
-            }
+            if (!requireLoginForFeature()) return;
             ReferralCenterPage.openBindInviteFromHome(
                 MainActivity.this, userAuth
             );
@@ -1399,6 +1418,8 @@ headingRow.addView(
             categoryBar.addView(btn, p);
 
             btn.setOnClickListener(v -> {
+                if (!requireLoginForFeature()) return;
+
                 category = c;
                 updateCategories();
                 render();
@@ -1497,6 +1518,7 @@ headingRow.addView(
             final int gameIndex = i;
 
             card.setOnClickListener(v -> {
+                if (!requireLoginForFeature()) return;
                 showDetail(gameIndex);
             });
         }
@@ -1609,17 +1631,7 @@ headingRow.addView(
 
     // 添加或取消收藏
     void toggleFavorite(Game game, TextView button) {
-        if (!userAuth.isLoggedIn()) {
-            new AlertDialog.Builder(this)
-                .setTitle("需要登录")
-                .setMessage("登录账号后才能收藏。")
-                .setPositiveButton("去登录", (dialog, which) -> {
-                    showAuthDialog(false);
-                })
-                .setNegativeButton("取消", null)
-                .show();
-            return;
-        }
+        if (!requireLoginForFeature()) return;
 
         if (game.id < 0) {
             Toast.makeText(
@@ -2047,6 +2059,8 @@ headingRow.addView(
     }
 
     void showDetail(int index) {
+    if (!requireLoginForFeature()) return;
+
     Game game = games.get(index);
 
     // 详情页面整体容器
@@ -2199,10 +2213,7 @@ headingRow.addView(
     root.addView(favorite, favoriteParams);
 
     favorite.setOnClickListener(v -> {
-        if (!userAuth.isLoggedIn()) {
-            showAuthDialog(false);
-            return;
-        }
+        if (!requireLoginForFeature()) return;
         toggleFavorite(game, favorite);
     });
 
@@ -2226,10 +2237,7 @@ headingRow.addView(
     gameActionButton.setBackground(shape(0xFF7545B5));
 
     gameActionButton.setOnClickListener(v -> {
-        if (!userAuth.isLoggedIn()) {
-            showAuthDialog(false);
-            return;
-        }
+        if (!requireLoginForFeature()) return;
         handleGameAction(game);
     });
 
