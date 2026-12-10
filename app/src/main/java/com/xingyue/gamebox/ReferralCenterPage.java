@@ -57,8 +57,8 @@ public class ReferralCenterPage {
     }
 
     public static void openBindInviteFromHome(Activity activity, UserAuth auth) {
+        // 首页入口只弹出邀请码输入框，不打开推广中心页面。
         activePage = new ReferralCenterPage(activity, auth, () -> {});
-        activePage.show();
         activePage.showBindInviteDialog();
     }
 
@@ -277,12 +277,12 @@ qrView.setText(qrImageKey.isEmpty()
         new android.text.InputFilter.LengthFilter(16)
     });
 
-    new AlertDialog.Builder(activity)
+    AlertDialog dialog = new AlertDialog.Builder(activity)
         .setTitle("绑定邀请人")
         .setMessage("请输入邀请人的邀请码。绑定成功后不可更换。")
         .setView(input)
         .setNegativeButton("取消", null)
-        .setPositiveButton("确认绑定", (dialog, which) -> {
+        .setPositiveButton("确认绑定", (dialogInterface, which) -> {
             String code = input.getText().toString().trim();
             if (code.isEmpty()) {
                 toast("请输入邀请码");
@@ -290,7 +290,11 @@ qrView.setText(qrImageKey.isEmpty()
             }
             submitInviteBinding(code);
         })
-        .show();
+        .create();
+    dialog.setOnDismissListener(d -> {
+        if (activePage == this) activePage = null;
+    });
+    dialog.show();
 }
 
 private void submitInviteBinding(String code) {
@@ -311,7 +315,6 @@ private void submitInviteBinding(String code) {
                     "message",
                     "邀请人绑定成功"
                 ));
-                show();
             });
         } catch (Exception e) {
             activity.runOnUiThread(() ->
