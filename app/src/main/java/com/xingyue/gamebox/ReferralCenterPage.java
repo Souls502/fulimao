@@ -118,11 +118,8 @@ public class ReferralCenterPage {
         summaryP.topMargin = dp(18);
         content.addView(summaryView, summaryP);
 
-        Button share = button("分享我的邀请码");
+        Button share = button("分享我的邀请码和推广链接赚钱");
         share.setOnClickListener(v -> shareInvite());
-        
-        Button bindInvite = button("输入邀请码");
-bindInvite.setOnClickListener(v -> showBindInviteDialog());
 
         TextView qrTitle = text("微信提现收款码", 18, WHITE);
         qrTitle.setTypeface(null, Typeface.BOLD);
@@ -278,7 +275,7 @@ qrView.setText(qrImageKey.isEmpty()
                 String message =
                     "我在使用富利猫，邀请你一起体验！\n"
                     + "我的邀请码：" + inviteCode + "\n"
-                    + "点击下面的专属邀请链接，下载安装并注册后即可自动绑定我为邀请人：\n"
+                    + "点击下面的专属推广链接，下载安装并注册后即可自动绑定我为邀请人：\n"
                     + inviteUrl;
 
                 activity.runOnUiThread(() -> {
@@ -286,7 +283,7 @@ qrView.setText(qrImageKey.isEmpty()
                     send.setType("text/plain");
                     send.putExtra(Intent.EXTRA_TEXT, message);
                     activity.startActivity(
-                        Intent.createChooser(send, "分享邀请链接")
+                        Intent.createChooser(send, "分享邀请码")
                     );
                 });
             } catch (Exception e) {
