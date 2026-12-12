@@ -124,7 +124,7 @@ public class UserProfilePage {
         scroll.addView(root);
 
         ((MainActivity) activity)
-            .showPageWithBottomNav(scroll, 2);
+            .showPageWithBottomNav(scroll, 1);
 
         TextView back = text(
             "‹ 返回用户中心", 16, 0xFFD5A7FF
