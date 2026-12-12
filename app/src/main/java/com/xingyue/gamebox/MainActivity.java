@@ -1456,6 +1456,7 @@ void showAnnouncementDetail(
             final int gameIndex = i;
 
             card.setOnClickListener(v -> {
+                if (!requireLoginForFeature()) return;
                 showDetail(gameIndex);
             });
         }
