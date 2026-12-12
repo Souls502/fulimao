@@ -290,7 +290,7 @@ public class UserCenterPage {
         itemsParams.topMargin = dp(18);
         root.addView(items, itemsParams);
 
-        main.showPageWithBottomNav(scroll, 2);
+        main.showPageWithBottomNav(scroll, 1);
         loadFavorites(items);
     }
 
