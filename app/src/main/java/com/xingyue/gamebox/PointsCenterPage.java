@@ -103,7 +103,7 @@ public class PointsCenterPage {
         addAction(root, "充值记录", "查看最近的充值订单", () -> loadOrders());
         addAction(root, "刷新余额", "支付完成后可刷新到账情况", () -> loadBalance());
 
-        ((MainActivity)activity).showPageWithBottomNav(scroll, 2);
+        ((MainActivity)activity).showPageWithBottomNav(scroll, 1);
         loadBalance();
     }
 
