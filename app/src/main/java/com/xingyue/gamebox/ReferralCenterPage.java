@@ -258,8 +258,10 @@ qrView.setText(qrImageKey.isEmpty()
         String message =
             "我在使用富利猫，邀请你一起体验！\n"
             + "我的邀请码：" + code + "\n"
-            + "下载地址1：\n"
-            + "https://6.wc3.tech\n"
+            + "下载地址1：https://www.wc3.tech\n"
+            + "下载地址2：https://qqq.wc3.tech\n"
+            + "下载地址3：https://eee.wc3.tech\n"
+            + "下载地址4：https://rrr.wc3.tech\n"
             + "请复制以上任意一个下载地址到浏览器打开，下载并安装App，安装后在首页点击“输入邀请码”入口，手动输入我的邀请码，即可绑定邀请关系。";
 
         Intent send = new Intent(Intent.ACTION_SEND);
