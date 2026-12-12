@@ -2,6 +2,7 @@ package com.xingyue.gamebox;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
@@ -12,6 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 import android.text.InputType;
 
 import org.json.JSONArray;
@@ -252,14 +257,120 @@ public class PointsCenterPage {
                         .setMessage(finalError).setPositiveButton("知道了", null).show();
                     return;
                 }
-                try {
-                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl)));
-                    Toast.makeText(activity, "支付完成后返回此页，点击刷新余额", Toast.LENGTH_LONG).show();
-                } catch (Exception e) {
-                    Toast.makeText(activity, "无法打开支付页面", Toast.LENGTH_LONG).show();
-                }
+                openCheckoutWebView(finalUrl);
             });
         }).start();
+    }
+
+    // 在 App 内打开服务器收银台；checkout token 位于 URL fragment 中，由收银台页面的 JavaScript 读取。
+    private void openCheckoutWebView(String checkoutUrl) {
+        try {
+            Uri checkoutUri = Uri.parse(checkoutUrl);
+            if (!"https".equalsIgnoreCase(checkoutUri.getScheme())
+                    || !"6.wc3.tech".equalsIgnoreCase(checkoutUri.getHost())
+                    || !"/pay/topup/checkout".equals(checkoutUri.getPath())
+                    || checkoutUri.getFragment() == null
+                    || checkoutUri.getFragment().trim().isEmpty()) {
+                throw new Exception("服务器返回的支付链接无效");
+            }
+
+            Dialog dialog = new Dialog(activity);
+            LinearLayout container = new LinearLayout(activity);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setBackgroundColor(Color.WHITE);
+
+            LinearLayout toolbar = new LinearLayout(activity);
+            toolbar.setOrientation(LinearLayout.HORIZONTAL);
+            toolbar.setGravity(Gravity.CENTER_VERTICAL);
+            toolbar.setPadding(dp(14), dp(10), dp(14), dp(10));
+            toolbar.setBackgroundColor(0xFF211A32);
+
+            TextView close = text("关闭", 15, Color.WHITE);
+            close.setPadding(dp(8), dp(6), dp(18), dp(6));
+            toolbar.addView(close, new LinearLayout.LayoutParams(-2, -2));
+
+            TextView title = text("富利猫积分收银台", 16, Color.WHITE);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            toolbar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+
+            TextView pageStatus = text("正在加载支付页面…", 12, 0xFFD5A7FF);
+            toolbar.addView(pageStatus, new LinearLayout.LayoutParams(-2, -2));
+            container.addView(toolbar, new LinearLayout.LayoutParams(-1, -2));
+
+            WebView webView = new WebView(activity);
+            WebSettings settings = webView.getSettings();
+            settings.setJavaScriptEnabled(true);
+            settings.setDomStorageEnabled(true);
+            settings.setJavaScriptCanOpenWindowsAutomatically(true);
+            settings.setSupportMultipleWindows(false);
+            settings.setAllowFileAccess(false);
+            settings.setAllowContentAccess(false);
+            settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+            webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                    return handleCheckoutNavigation(view, request.getUrl().toString());
+                }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    return handleCheckoutNavigation(view, url);
+                }
+
+                @Override
+                public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                    pageStatus.setText("正在打开支付页面…");
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    pageStatus.setText("支付页面");
+                }
+            });
+
+            container.addView(webView, new LinearLayout.LayoutParams(-1, 0, 1));
+            dialog.setContentView(container);
+            dialog.setOnDismissListener(d -> {
+                webView.stopLoading();
+                webView.loadUrl("about:blank");
+                webView.removeAllViews();
+                webView.destroy();
+            });
+            close.setOnClickListener(v -> dialog.dismiss());
+
+            dialog.show();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setLayout(-1, -1);
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.white);
+            }
+            webView.loadUrl(checkoutUrl);
+        } catch (Exception e) {
+            String message = e.getMessage() == null ? "无法打开支付页面" : e.getMessage();
+            Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    // 收银台及支付机构的 HTTPS 页面留在 WebView；支付宝/微信等 App scheme 交给系统处理。
+    private boolean handleCheckoutNavigation(WebView view, String url) {
+        if (url == null || url.trim().isEmpty()) return true;
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme();
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            return false;
+        }
+        try {
+            Intent intent;
+            if (url.startsWith("intent:")) {
+                intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+            } else {
+                intent = new Intent(Intent.ACTION_VIEW, uri);
+            }
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(activity, "未找到可处理此支付方式的应用", Toast.LENGTH_LONG).show();
+        }
+        return true;
     }
 
     private void loadOrders() {
