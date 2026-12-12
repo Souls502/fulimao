@@ -119,7 +119,7 @@ public class UserCenterPage {
 
         // 使用主页面的全局底部导航
         ((MainActivity) activity).showPageWithBottomNav(
-            scroll, 2
+            scroll, 1
         );
 
         // 顶部品牌区域
