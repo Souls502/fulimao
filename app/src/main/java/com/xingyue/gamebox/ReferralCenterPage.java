@@ -56,6 +56,11 @@ public class ReferralCenterPage {
         activePage.show();
     }
 
+    public static void openBindInviteFromHome(Activity activity, UserAuth auth) {
+        activePage = new ReferralCenterPage(activity, auth, () -> {});
+        activePage.showBindInviteDialog();
+    }
+
     public static void onQrPicked(Activity activity, Uri uri) {
         if (activePage != null && activePage.activity == activity && uri != null) {
             activePage.uploadQr(uri);
@@ -112,11 +117,8 @@ public class ReferralCenterPage {
         summaryP.topMargin = dp(18);
         content.addView(summaryView, summaryP);
 
-        Button share = button("分享我的邀请码");
+        Button share = button("分享我的邀请码和推广链接赚钱");
         share.setOnClickListener(v -> shareInvite());
-        
-        Button bindInvite = button("输入邀请码");
-bindInvite.setOnClickListener(v -> showBindInviteDialog());
 
         TextView qrTitle = text("微信提现收款码", 18, WHITE);
         qrTitle.setTypeface(null, Typeface.BOLD);
@@ -148,7 +150,7 @@ content.addView(qrHint, qrHintP);
         content.addView(historyTitle, historyP);
 
         loadData();
-        ((MainActivity) activity).showPageWithBottomNav(scroll, 2);
+        ((MainActivity) activity).showPageWithBottomNav(scroll, 1);
     }
 
     private Button button(String label) {
@@ -253,42 +255,17 @@ qrView.setText(qrImageKey.isEmpty()
             return;
         }
 
-        final String inviteCode = code;
-        toast("正在生成专属邀请链接…");
-        new Thread(() -> {
-            try {
-                JSONObject body = new JSONObject();
-                body.put("invite_code", inviteCode);
-                JSONObject result = request(
-                    "POST", "/referral/v1/install-code", body, null
-                );
-                String installCode = result.optString("install_code", "");
-                if (installCode.isEmpty()) {
-                    throw new Exception("服务器没有返回安装识别码");
-                }
+        String message =
+            "我在使用富利猫，邀请你一起体验！\n"
+            + "我的邀请码：" + code + "\n"
+            + "下载地址1：\n"
+            + "https://6.wc3.tech\n"
+            + "请复制以上任意一个下载地址到浏览器打开，下载并安装App，安装后在首页点击“输入邀请码”入口，手动输入我的邀请码，即可绑定邀请关系。";
 
-                String inviteUrl = "https://6.wc3.tech/?install_code="
-                    + Uri.encode(installCode);
-                String message =
-                    "我在使用富利猫，邀请你一起体验！\n"
-                    + "我的邀请码：" + inviteCode + "\n"
-                    + "点击下面的专属邀请链接，下载安装并注册后即可自动绑定我为邀请人：\n"
-                    + inviteUrl;
-
-                activity.runOnUiThread(() -> {
-                    Intent send = new Intent(Intent.ACTION_SEND);
-                    send.setType("text/plain");
-                    send.putExtra(Intent.EXTRA_TEXT, message);
-                    activity.startActivity(
-                        Intent.createChooser(send, "分享邀请链接")
-                    );
-                });
-            } catch (Exception e) {
-                activity.runOnUiThread(() ->
-                    toast("生成邀请链接失败：" + e.getMessage())
-                );
-            }
-        }).start();
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, message);
+        activity.startActivity(Intent.createChooser(send, "分享邀请码"));
     }
 
     private void showBindInviteDialog() {
