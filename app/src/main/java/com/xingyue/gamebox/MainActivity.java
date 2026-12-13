@@ -2178,6 +2178,14 @@ protected void onActivityResult(
             data != null &&
             data.getData() != null) {
         ReferralCenterPage.onQrPicked(this, data.getData());
+        return;
+    }
+
+    if (requestCode == 7142 &&
+            resultCode == RESULT_OK &&
+            data != null &&
+            data.getData() != null) {
+        CustomerServicePage.onImagePicked(this, data.getData());
     }
 }
                 }
