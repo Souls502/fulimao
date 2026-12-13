@@ -484,18 +484,14 @@ public class CustomerServicePage {
                 .setNegativeButton("取消", (d, which) -> file.delete())
                 .setPositiveButton("发送图片", null)
                 .create();
+        final boolean[] sending = {false};
         previewDialog.setOnDismissListener(d -> {
-            if (file.exists() && !busy) file.delete();
+            if (!sending[0] && file.exists()) file.delete();
         });
-        previewDialog.setOnShowListener(d -> previewDialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    if (busy) return;
-                    previewDialog.dismiss();
-                    uploadImage(file, mime);
-                }));
         previewDialog.show();
         previewDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (busy) return;
+            sending[0] = true;
             previewDialog.dismiss();
             uploadImage(file, mime);
         });
