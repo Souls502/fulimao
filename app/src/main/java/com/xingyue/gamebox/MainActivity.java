@@ -3,6 +3,8 @@ package com.xingyue.gamebox;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.content.Intent;
 import android.net.Uri;
 import android.graphics.Color;
@@ -41,6 +43,16 @@ public class MainActivity extends Activity {
     String category = "全部";
     boolean loading = true;
     boolean refreshingByGesture = false;
+
+    private final Handler supportBadgeHandler = new Handler(Looper.getMainLooper());
+    private TextView supportNavBadge;
+    private boolean supportBadgeRequestRunning = false;
+    private final Runnable supportBadgePoll = new Runnable() {
+        @Override public void run() {
+            refreshSupportUnreadCount();
+            supportBadgeHandler.postDelayed(this, 10000);
+        }
+    };
 
     ArrayList<Game> games = new ArrayList<>();
 
@@ -203,59 +215,162 @@ Game currentDetailGame;
         return false;
     }
 
-    // 全局固定底部导航
+    // 全局固定底部导航：首页、分类、客服、用户中心
     public void showPageWithBottomNav(View content, int selectedTab) {
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
         container.setBackgroundColor(purple);
-
-        LinearLayout.LayoutParams contentParams =
-            new LinearLayout.LayoutParams(-1, 0, 1);
-
-        container.addView(content, contentParams);
+        container.addView(content, new LinearLayout.LayoutParams(-1, 0, 1));
 
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(Gravity.CENTER);
         nav.setBackgroundColor(0xFF211A32);
-
-        String[] titles = {
-            "⌂\n首页",
-            "👤\n用户中心"
-        };
+        String[] titles = {"首页", "游戏分类", "客服", "用户中心"};
 
         for (int i = 0; i < titles.length; i++) {
             final int tab = i;
-
-            TextView item = label(
-                titles[i],
-                12,
-                selectedTab == i ? 0xFFD5A7FF : 0xFFB9AED5
-            );
-
+            FrameLayout tabFrame = new FrameLayout(this);
+            LinearLayout item = new LinearLayout(this);
+            item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
-            item.setTypeface(null, Typeface.BOLD);
+            item.setPadding(0, dp(5), 0, dp(3));
+            int itemColor = selectedTab == tab ? 0xFFD5A7FF : 0xFFB9AED5;
+            item.addView(new NavIconView(tab, itemColor),
+                new LinearLayout.LayoutParams(dp(25), dp(25)));
+            TextView caption = label(titles[i], 11, itemColor);
+            caption.setGravity(Gravity.CENTER);
+            caption.setSingleLine(true);
+            LinearLayout.LayoutParams captionParams = new LinearLayout.LayoutParams(-1, -2);
+            captionParams.topMargin = dp(2);
+            item.addView(caption, captionParams);
+            tabFrame.addView(item, new FrameLayout.LayoutParams(-1, -1));
 
-            LinearLayout.LayoutParams itemParams =
-                new LinearLayout.LayoutParams(0, -1, 1);
+            if (tab == 2) {
+                supportNavBadge = label("", 10, Color.WHITE);
+                supportNavBadge.setGravity(Gravity.CENTER);
+                supportNavBadge.setTypeface(null, Typeface.BOLD);
+                supportNavBadge.setPadding(dp(4), 0, dp(4), 0);
+                GradientDrawable badgeBg = new GradientDrawable();
+                badgeBg.setColor(0xFFE53945);
+                badgeBg.setCornerRadius(dp(20));
+                supportNavBadge.setBackground(badgeBg);
+                supportNavBadge.setMinWidth(dp(17));
+                supportNavBadge.setMinHeight(dp(17));
+                supportNavBadge.setVisibility(View.GONE);
+                FrameLayout.LayoutParams badgeParams = new FrameLayout.LayoutParams(
+                    -2, dp(17), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                badgeParams.leftMargin = dp(20);
+                badgeParams.topMargin = dp(1);
+                tabFrame.addView(supportNavBadge, badgeParams);
+            }
 
-            nav.addView(item, itemParams);
-
-            item.setOnClickListener(v -> {
-                if (tab == 0) {
-                    home();
-                } else {
-                    showUserCenter();
+            nav.addView(tabFrame, new LinearLayout.LayoutParams(0, -1, 1));
+            tabFrame.setOnClickListener(v -> {
+                if (tab == 2) {
+                    if (!requireLoginForFeature()) return;
+                    CustomerServicePage.open(this, userAuth);
+                    supportBadgeHandler.postDelayed(this::refreshSupportUnreadCount, 1200);
+                    return;
                 }
+                if (!requireLoginForFeature()) return;
+                if (tab == 0) home();
+                else if (tab == 1) showCategories();
+                else showUserCenter();
             });
         }
-
-        container.addView(
-            nav,
-            new LinearLayout.LayoutParams(-1, dp(62))
-        );
-
+        container.addView(nav, new LinearLayout.LayoutParams(-1, dp(62)));
         setContentView(container);
+        refreshSupportUnreadCount();
+    }
+
+    private void refreshSupportUnreadCount() {
+        if (supportNavBadge == null) return;
+        if (userAuth == null || !userAuth.isLoggedIn()) {
+            supportNavBadge.setVisibility(View.GONE);
+            return;
+        }
+        if (supportBadgeRequestRunning) return;
+        supportBadgeRequestRunning = true;
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            int unread = -1;
+            try {
+                String token = userAuth.getValidAccessToken();
+                if (token == null || token.trim().isEmpty()) throw new Exception("登录令牌为空");
+                URL url = new URL(API_BASE + "/support/v1/conversation");
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(12000);
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("Accept", "application/json");
+                int code = conn.getResponseCode();
+                if (code != 200) throw new Exception("HTTP " + code);
+                StringBuilder body = new StringBuilder();
+                try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(conn.getInputStream(), "UTF-8"))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                unread = Math.max(0, new JSONObject(body.toString()).optInt("unread_count", 0));
+            } catch (Exception ignored) {
+                // 查询失败时保留角标，不影响导航
+            } finally {
+                if (conn != null) conn.disconnect();
+                final int count = unread;
+                runOnUiThread(() -> {
+                    supportBadgeRequestRunning = false;
+                    if (supportNavBadge == null || count < 0) return;
+                    if (count > 0) {
+                        supportNavBadge.setText(count > 99 ? "99+" : String.valueOf(count));
+                        supportNavBadge.setVisibility(View.VISIBLE);
+                    } else supportNavBadge.setVisibility(View.GONE);
+                });
+            }
+        }).start();
+    }
+
+    private class NavIconView extends View {
+        private final int type;
+        private final android.graphics.Paint paint = new android.graphics.Paint(
+            android.graphics.Paint.ANTI_ALIAS_FLAG);
+        NavIconView(int type, int color) {
+            super(MainActivity.this);
+            this.type = type;
+            paint.setColor(color);
+            paint.setStyle(android.graphics.Paint.Style.STROKE);
+            paint.setStrokeWidth(dp(1.8f));
+            paint.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+            paint.setStrokeJoin(android.graphics.Paint.Join.ROUND);
+        }
+        @Override protected void onDraw(android.graphics.Canvas canvas) {
+            super.onDraw(canvas);
+            float w=getWidth(), h=getHeight(), cx=w/2f;
+            android.graphics.Path path=new android.graphics.Path();
+            android.graphics.RectF rect=new android.graphics.RectF();
+            if(type==0) {
+                path.moveTo(w*.12f,h*.47f); path.lineTo(cx,h*.12f); path.lineTo(w*.88f,h*.47f);
+                path.moveTo(w*.23f,h*.43f); path.lineTo(w*.23f,h*.88f);
+                path.lineTo(w*.77f,h*.88f); path.lineTo(w*.77f,h*.43f);
+                canvas.drawPath(path,paint); canvas.drawRect(w*.43f,h*.62f,w*.57f,h*.88f,paint);
+            } else if(type==1) {
+                float l=w*.16f,t=h*.16f,rr=w*.84f,b=h*.84f,g=w*.09f,c=(rr-l-g)/2f;
+                canvas.drawRoundRect(l,t,l+c,t+c,dp(2),dp(2),paint);
+                canvas.drawRoundRect(l+c+g,t,rr,t+c,dp(2),dp(2),paint);
+                canvas.drawRoundRect(l,t+c+g,l+c,b,dp(2),dp(2),paint);
+                canvas.drawRoundRect(l+c+g,t+c+g,rr,b,dp(2),dp(2),paint);
+            } else if(type==2) {
+                rect.set(w*.19f,h*.16f,w*.81f,h*.82f); canvas.drawArc(rect,180,-180,false,paint);
+                canvas.drawRoundRect(w*.12f,h*.48f,w*.29f,h*.76f,dp(3),dp(3),paint);
+                canvas.drawRoundRect(w*.71f,h*.48f,w*.88f,h*.76f,dp(3),dp(3),paint);
+                path.moveTo(w*.80f,h*.75f); path.quadTo(w*.78f,h*.91f,w*.58f,h*.91f);
+                canvas.drawPath(path,paint);
+            } else {
+                canvas.drawCircle(cx,h*.32f,w*.17f,paint);
+                rect.set(w*.19f,h*.54f,w*.81f,h*1.02f); canvas.drawArc(rect,180,-180,false,paint);
+            }
+        }
     }
 
     // 分类独立页面
@@ -1995,6 +2110,8 @@ void showAnnouncementDetail(
         @Override
     protected void onResume() {
         super.onResume();
+        supportBadgeHandler.removeCallbacks(supportBadgePoll);
+        supportBadgeHandler.post(supportBadgePoll);
 
         if (waitingForPaymentReturn) {
             waitingForPaymentReturn = false;
@@ -2005,6 +2122,13 @@ void showAnnouncementDetail(
             }
         }
     }
+
+    @Override
+    protected void onPause() {
+        supportBadgeHandler.removeCallbacks(supportBadgePoll);
+        super.onPause();
+    }
+
 
     void showDetail(int index) {
     Game game = games.get(index);
