@@ -215,7 +215,7 @@ Game currentDetailGame;
         return false;
     }
 
-    // 全局固定底部导航：首页、分类、客服、用户中心
+    // 全局固定底部导航：首页、客服、用户中心
     public void showPageWithBottomNav(View content, int selectedTab) {
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
@@ -226,7 +226,7 @@ Game currentDetailGame;
         nav.setOrientation(LinearLayout.HORIZONTAL);
         nav.setGravity(Gravity.CENTER);
         nav.setBackgroundColor(0xFF211A32);
-        String[] titles = {"首页", "游戏分类", "客服", "用户中心"};
+        String[] titles = {"首页", "客服", "用户中心"};
 
         for (int i = 0; i < titles.length; i++) {
             final int tab = i;
@@ -246,7 +246,7 @@ Game currentDetailGame;
             item.addView(caption, captionParams);
             tabFrame.addView(item, new FrameLayout.LayoutParams(-1, -1));
 
-            if (tab == 2) {
+            if (tab == 1) {
                 supportNavBadge = label("", 10, Color.WHITE);
                 supportNavBadge.setGravity(Gravity.CENTER);
                 supportNavBadge.setTypeface(null, Typeface.BOLD);
@@ -267,7 +267,7 @@ Game currentDetailGame;
 
             nav.addView(tabFrame, new LinearLayout.LayoutParams(0, -1, 1));
             tabFrame.setOnClickListener(v -> {
-                if (tab == 2) {
+                if (tab == 1) {
                     if (!requireLoginForFeature()) return;
                     CustomerServicePage.open(this, userAuth);
                     supportBadgeHandler.postDelayed(this::refreshSupportUnreadCount, 1200);
@@ -275,7 +275,6 @@ Game currentDetailGame;
                 }
                 if (!requireLoginForFeature()) return;
                 if (tab == 0) home();
-                else if (tab == 1) showCategories();
                 else showUserCenter();
             });
         }
@@ -355,12 +354,6 @@ Game currentDetailGame;
                 path.lineTo(w*.77f,h*.88f); path.lineTo(w*.77f,h*.43f);
                 canvas.drawPath(path,paint); canvas.drawRect(w*.43f,h*.62f,w*.57f,h*.88f,paint);
             } else if(type==1) {
-                float l=w*.16f,t=h*.16f,rr=w*.84f,b=h*.84f,g=w*.09f,c=(rr-l-g)/2f;
-                canvas.drawRoundRect(l,t,l+c,t+c,dp(2),dp(2),paint);
-                canvas.drawRoundRect(l+c+g,t,rr,t+c,dp(2),dp(2),paint);
-                canvas.drawRoundRect(l,t+c+g,l+c,b,dp(2),dp(2),paint);
-                canvas.drawRoundRect(l+c+g,t+c+g,rr,b,dp(2),dp(2),paint);
-            } else if(type==2) {
                 rect.set(w*.19f,h*.16f,w*.81f,h*.82f); canvas.drawArc(rect,180,-180,false,paint);
                 canvas.drawRoundRect(w*.12f,h*.48f,w*.29f,h*.76f,dp(3),dp(3),paint);
                 canvas.drawRoundRect(w*.71f,h*.48f,w*.88f,h*.76f,dp(3),dp(3),paint);
@@ -442,7 +435,7 @@ Game currentDetailGame;
             root.addView(empty);
         }
 
-        showPageWithBottomNav(scroll, 1);
+        showPageWithBottomNav(scroll, -1);
     }
 
     // 用户中心
